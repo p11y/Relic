@@ -6,13 +6,13 @@ Relic is a free video editor for Windows, made for edits: keyframes and graphs, 
 
 ## Download
 
-1. Open the [latest release](https://github.com/p11y/Relic/releases/latest) and download **Relic.zip**.
+1. Open the [latest release](https://github.com/p11y/Relic/releases/latest) and download **RelicSoftware.zip**.
 2. Right-click it and choose **Extract All**.
 3. Open the Relic folder and double-click **Relic.exe**.
 
 You need 64-bit Windows 10 or 11. There's nothing to install, and Relic updates itself when a new version is out.
 
-**Windows may say it doesn't recognize Relic.** That's because Relic isn't signed with a paid certificate. Only download it from this page. To check that your copy is the real one, open PowerShell in your Downloads folder, run `Get-FileHash Relic.zip`, and compare the result with the SHA-256 on the release page. If they don't match, don't open it.
+**Windows may say it doesn't recognize Relic.** That's because Relic isn't signed with a paid certificate. Only download it from this page. To check that your copy is the real one, open PowerShell in your Downloads folder, run `Get-FileHash RelicSoftware.zip`, and compare the result with the SHA-256 on the release page. If they don't match, don't open it.
 
 ## What it can do
 
