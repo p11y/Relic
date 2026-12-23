@@ -1,0 +1,22 @@
+name: Tell Discord about updates
+on:
+  push:
+    branches: [main]
+    paths: [updates/feed.bin]
+  workflow_dispatch: # the "Run workflow" button sends a test message
+permissions:
+  contents: read
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 .github/discord.py
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          BEFORE: ${{ github.event.before }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' }}
