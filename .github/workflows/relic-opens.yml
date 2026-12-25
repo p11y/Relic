@@ -1,0 +1,50 @@
+# Downloads the newest Relic on a clean Windows machine and checks that it opens and stays open.
+# The status bot reads the result. Runs for every new version and once a day.
+name: Relic opens
+on:
+  push:
+    branches: [main]
+    paths: [updates/feed.bin, .github/workflows/relic-opens.yml]
+  release:
+    types: [published]
+  schedule:
+    - cron: "23 13 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: relic-opens
+jobs:
+  open:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download Relic
+        shell: pwsh
+        run: |
+          curl.exe -fL --retry 5 --retry-all-errors -o relic.zip "https://github.com/$env:GITHUB_REPOSITORY/releases/latest/download/RelicSoftware.zip"
+          if ($LASTEXITCODE) { throw "Couldn't download Relic." }
+          Expand-Archive relic.zip -DestinationPath relic
+      - name: Open Relic
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem relic -Recurse -Filter Relic.exe | Select-Object -First 1
+          if (-not $exe) { throw "Relic.exe isn't in the download." }
+          function Get-RelicWindow {
+            Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$PWD\relic\") -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+          }
+          foreach ($try in 1..2) {
+            Start-Process $exe.FullName -WorkingDirectory $exe.DirectoryName
+            foreach ($wait in 1..60) {
+              Start-Sleep 2
+              if (Get-RelicWindow) { break }
+            }
+            Start-Sleep 20
+            $window = Get-RelicWindow
+            if ($window -and $window.Responding) {
+              Write-Host "Relic opened and stayed open: $($window.MainWindowTitle)"
+              exit 0
+            }
+            Write-Host "Try ${try}: Relic didn't open, closed again, or froze."
+            Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$PWD\relic\") } | Stop-Process -Force
+          }
+          throw "Relic didn't open."
