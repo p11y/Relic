@@ -29,8 +29,9 @@ jobs:
         run: |
           $exe = Get-ChildItem relic -Recurse -Filter Relic.exe | Select-Object -First 1
           if (-not $exe) { throw "Relic.exe isn't in the download." }
+          # Relic.exe unpacks itself first and shows a loading picture. The real window comes after that, and is the one with a title.
           function Get-RelicWindow {
-            Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$PWD\relic\") -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+            Get-Process Relic -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -like "Relic*" | Select-Object -First 1
           }
           foreach ($try in 1..2) {
             Start-Process $exe.FullName -WorkingDirectory $exe.DirectoryName
@@ -45,6 +46,6 @@ jobs:
               exit 0
             }
             Write-Host "Try ${try}: Relic didn't open, closed again, or froze."
-            Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$PWD\relic\") } | Stop-Process -Force
+            Get-Process Relic -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           }
           throw "Relic didn't open."
