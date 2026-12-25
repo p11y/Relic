@@ -1,0 +1,21 @@
+{
+  "name": "relic-status",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "test": "esbuild src/index.mjs --bundle --format=esm --external:cloudflare:workers --outfile=.test/worker.mjs --log-level=warning && node --test test/bot.test.mjs"
+  },
+  "cloudflare": {
+    "bindings": {
+      "DISCORD_TOKEN": {
+        "description": "The bot's token, from the **Bot** page on [discord.com/developers](https://discord.com/developers/applications)."
+      }
+    }
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "miniflare": "^4.20260730.0",
+    "wrangler": "^4.177.0"
+  }
+}
